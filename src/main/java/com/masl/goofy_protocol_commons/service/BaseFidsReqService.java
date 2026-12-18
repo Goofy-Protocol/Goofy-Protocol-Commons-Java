@@ -1,8 +1,10 @@
 package com.masl.goofy_protocol_commons.service;
 
+import com.masl.goofy_protocol_commons.crypto.SimpleBaseHandleHelper;
 import com.masl.goofy_protocol_commons.dto.fids.response.FidsErrorDto;
 import com.masl.goofy_protocol_commons.exception.common.server.FidsRequestError;
 import com.masl.goofy_protocol_commons.exception.common.server.FidsRequestValidationError;
+import com.masl.goofy_protocol_commons.exception.fids.server.AllFidsServerErrorCodes;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_core.crypto.connected.request.SignedRequest;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.AsymmCrypto;
@@ -20,14 +22,12 @@ import java.util.Map;
 
 // TODO: Make a derived class & give it the @Service
 public abstract class BaseFidsReqService {
-    private final RestClient restClient = RestClient.create();
-    private final ObjectMapper mapper = new ObjectMapper();
+    protected final RestClient restClient = RestClient.create();
+    protected final ObjectMapper mapper = new ObjectMapper();
 
-    private final AsymmCrypto.AsymmFullKeyPair serverKeypair;
-    private final HandleCrypto handleCrypto;
-    private final Validator validator;
-
-    private final String[] supportedFidsProtocols = new String[] { "https://", "http://" }; // TODO: Maybe update?
+    protected final AsymmCrypto.AsymmFullKeyPair serverKeypair;
+    protected final HandleCrypto handleCrypto;
+    protected final Validator validator;
 
     public BaseFidsReqService(AsymmCrypto.AsymmFullKeyPair serverKeypair, HandleCrypto handleCrypto, Validator validator) {
         this.serverKeypair = serverKeypair;
@@ -35,21 +35,19 @@ public abstract class BaseFidsReqService {
         this.validator = validator;
     }
 
-    private static final int FIS_SERVICE_TABLE_LOCKED = 2_008_002;
-
-    public byte[] performFisRequest(HttpMethod method, String fisDomain, String path, byte[] body, Map<String, String> headers) {
+    public byte[] performFidsRequest(HttpMethod method, String fidsDomain, String path, byte[] body, Map<String, String> headers) {
         if (headers == null)
             headers = Map.of();
 
         MultiValueMap<String, String> multiHeaders = new LinkedMultiValueMap<>();
         headers.forEach(multiHeaders::add);
 
-        for (var protocol : supportedFidsProtocols) {
+        for (var protocol : SimpleBaseHandleHelper.supportedFidsProtocols) {
             try {
                 // TODO: Disable local IP Addresses / Domains / localhost if not in dev mode
                 return restClient
                         .method(method)
-                        .uri(protocol + fisDomain + path)
+                        .uri(protocol + fidsDomain + path)
                         .headers(allHeaders -> allHeaders.putAll(multiHeaders))
                         .contentType(isJSON(body) ? MediaType.APPLICATION_JSON : MediaType.TEXT_PLAIN)
                         .body(body)
@@ -67,15 +65,15 @@ public abstract class BaseFidsReqService {
         return null;
     }
 
-    public <T, K> T performSignedRequest(Class<T> returnType, HttpMethod method, String fisDomain, String path, K body, Map<String, String> extraHeaders) throws FidsRequestError, FidsRequestValidationError {
-        return performSignedRequest(returnType, method, fisDomain, path, mapper.writeValueAsBytes(body), extraHeaders);
+    public <T, K> T performSignedRequest(Class<T> returnType, HttpMethod method, String fidsDomain, String path, K body, Map<String, String> extraHeaders) throws FidsRequestError, FidsRequestValidationError {
+        return performSignedRequest(returnType, method, fidsDomain, path, mapper.writeValueAsBytes(body), extraHeaders);
     }
 
-    public <T, K> T performSignedRequest(Class<T> returnType, HttpMethod method, String fisDomain, String path, K body) throws FidsRequestError, FidsRequestValidationError {
-        return performSignedRequest(returnType, method, fisDomain, path, mapper.writeValueAsBytes(body), Map.of());
+    public <T, K> T performSignedRequest(Class<T> returnType, HttpMethod method, String fidsDomain, String path, K body) throws FidsRequestError, FidsRequestValidationError {
+        return performSignedRequest(returnType, method, fidsDomain, path, mapper.writeValueAsBytes(body), Map.of());
     }
 
-    public <T> T performSignedRequest(Class<T> returnType, HttpMethod method, String fisDomain, String path, byte[] body, Map<String, String> extraHeaders) throws FidsRequestError, FidsRequestValidationError {
+    public <T> T performSignedRequest(Class<T> returnType, HttpMethod method, String fidsDomain, String path, byte[] body, Map<String, String> extraHeaders) throws FidsRequestError, FidsRequestValidationError {
         if (extraHeaders == null)
             extraHeaders = Map.of();
 
@@ -90,19 +88,19 @@ public abstract class BaseFidsReqService {
             extraHeaders.forEach(multiHeaders::add);
 
             // Perform Request
-            byte[] responseBytes = performFisRequest(method, fisDomain, path, body, multiHeaders.toSingleValueMap());
+            byte[] responseBytes = performFidsRequest(method, fidsDomain, path, body, multiHeaders.toSingleValueMap());
             if (responseBytes == null && returnType != void.class)
-                throw new FidsRequestError("Failed to perform request to FIS: " + method.name() + " " + fisDomain + path);
+                throw new FidsRequestError("Failed to perform request to FIDS: " + method.name() + " " + fidsDomain + path);
 
             // Attempt to parse error
             try {
                 FidsErrorDto errDto = mapper.readValue(responseBytes, FidsErrorDto.class);
                 if (validator.validate(errDto).isEmpty()) {
-                    if (errDto.errorCode == FIS_SERVICE_TABLE_LOCKED) {
+                    if (errDto.errorCode == AllFidsServerErrorCodes.SERVICE_TABLE_LOCKED) {
                         shortSleep();
-                        return performSignedRequest(returnType, method, fisDomain, path, body, extraHeaders);
+                        return performSignedRequest(returnType, method, fidsDomain, path, body, extraHeaders);
                     } else
-                        errDto.throwFisErr();
+                        errDto.throwFidsErr();
                 }
             } catch (FidsRequestError e) {
                 throw e;

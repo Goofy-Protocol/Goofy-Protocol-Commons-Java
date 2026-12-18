@@ -8,9 +8,9 @@ import java.util.regex.Pattern;
 // TODO: Make a derived class & give it the @ConfigurationProperties(prefix = "goofy.register")
 @Data
 public abstract class BaseRegisterProperties {
-    private Boolean registrationsAllowed;
-    private String checkMethod;
-    private String autoAllowDomains; // If a handle is from this domain, it does not need a register code
+    protected Boolean registrationsAllowed;
+    protected String checkMethod;
+    protected String autoAllowDomains; // If a handle is from this domain, it does not need a register code
 
     public List<String> getAllowedDomains() {
         if (autoAllowDomains == null || autoAllowDomains.isEmpty()) {

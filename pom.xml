@@ -7,7 +7,7 @@
     <name>Goofy Protocol Commons</name>
     <groupId>com.masl</groupId>
     <artifactId>goofy-protocol-commons</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.5</version>
     <packaging>jar</packaging>
 
     <parent>
@@ -28,7 +28,7 @@
         <repository>
             <id>github</id>
             <name>goofy-protocol</name>
-            <url>https://maven.pkg.github.com/goofy-protocol/goofy-protocol-core-java</url>
+            <url>https://maven.pkg.github.com/goofy-protocol</url>
         </repository>
     </repositories>
 

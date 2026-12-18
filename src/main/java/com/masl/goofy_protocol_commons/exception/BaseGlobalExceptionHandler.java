@@ -143,7 +143,7 @@ public abstract class BaseGlobalExceptionHandler {
                 .body(new ValidationErrorResponse("Invalid Input", invalidFields));
     }
 
-    private ValidationError toValidationError(FieldError error) {
+    protected ValidationError toValidationError(FieldError error) {
         return new ValidationError(
                 error.getField(),
                 error.getDefaultMessage() != null ? error.getDefaultMessage() : "invalid"

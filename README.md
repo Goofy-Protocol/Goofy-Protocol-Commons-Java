@@ -8,7 +8,7 @@ To add the core lib as a dependency, you need to firstly add the Github Reposito
     <repository>
         <id>github</id>
         <name>goofy-protocol</name>
-        <url>https://maven.pkg.github.com/goofy-protocol/goofy-protocol-commons-java</url>
+        <url>https://maven.pkg.github.com/goofy-protocol</url>
     </repository>
 </repositories>
 ```

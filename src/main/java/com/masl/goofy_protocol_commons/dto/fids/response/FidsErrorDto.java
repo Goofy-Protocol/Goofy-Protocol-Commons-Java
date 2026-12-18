@@ -18,7 +18,7 @@ public class FidsErrorDto {
     public String message;
     public Map<String, Object> errorDetails;
 
-    public void throwFisErr() throws FidsRequestError {
+    public void throwFidsErr() throws FidsRequestError {
         throw new FidsRequestError(this.toString());
     }
 }

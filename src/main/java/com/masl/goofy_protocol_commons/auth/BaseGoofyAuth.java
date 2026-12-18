@@ -12,9 +12,9 @@ import java.util.List;
 
 // TODO: Make a derived class
 public abstract class BaseGoofyAuth implements Authentication {
-    private final List<GrantedAuthority> authorities;
-    private final SignedRequest signedRequest;
-    private boolean isAuthenticated;
+    protected final List<GrantedAuthority> authorities;
+    protected final SignedRequest signedRequest;
+    protected boolean isAuthenticated;
 //    private final boolean isIdentity;
 //    private final boolean isAdmin;
 //    private final boolean isUser;

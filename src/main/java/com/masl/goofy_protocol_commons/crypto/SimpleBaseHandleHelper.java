@@ -14,10 +14,10 @@ import java.util.*;
 @Slf4j
 // TODO: Make a derived class & give it the @Component
 public abstract class SimpleBaseHandleHelper implements HandleCryptoHelper {
-    private final RestClient restClient = RestClient.create();
-    private final BaseGeneralProperties generalProperties;
+    protected final RestClient restClient = RestClient.create();
+    protected final BaseGeneralProperties generalProperties;
 
-    public static final String[] supportedFisProtocols = new String[] { "https://", "http://" };
+    public static final String[] supportedFidsProtocols = new String[] { "https://", "http://" };
 
     public SimpleBaseHandleHelper(BaseGeneralProperties generalProperties) {
         this.generalProperties = generalProperties;
@@ -35,7 +35,7 @@ public abstract class SimpleBaseHandleHelper implements HandleCryptoHelper {
     }
 
     // TODO: Test
-    private HandleLookupDto attemptLookup(String handle, int cDepth) {
+    protected HandleLookupDto attemptLookup(String handle, int cDepth) {
         if (cDepth > 10) {
             log.warn("Max lookup depth reached for handle {} at depth {}", handle, cDepth);
             return null;
@@ -49,11 +49,11 @@ public abstract class SimpleBaseHandleHelper implements HandleCryptoHelper {
             return null;
 
         log.debug("Attempting to look up handle {} at domain {}", strippedHandle, optDomain);
-        for (var protocol : supportedFisProtocols) {
+        for (var protocol : supportedFidsProtocols) {
             try {
                 // TODO: Disable local IP Addresses / Domains / localhost if not in dev mode
                 HandleLookupDto lookupDto = restClient.get()
-                        .uri(protocol + optDomain + "/fis-api/user/lookup/" + strippedHandle)
+                        .uri(protocol + optDomain + "/fids-api/user/lookup/" + strippedHandle)
                         .retrieve()
                         .body(HandleLookupDto.class);
 

@@ -13,7 +13,7 @@ import java.security.Principal;
 @AllArgsConstructor
 @Getter @Setter
 public abstract class BaseGoofyAuthUser implements Principal {
-    private String handle;
+    protected String handle;
 
 //    private Boolean identity;
 //
@@ -23,7 +23,7 @@ public abstract class BaseGoofyAuthUser implements Principal {
 //
 //    private Boolean restricted;
 
-    private SignedRequest signedRequest;
+    protected SignedRequest signedRequest;
 
     @Override
     public String getName() {

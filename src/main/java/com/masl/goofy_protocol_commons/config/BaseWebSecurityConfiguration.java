@@ -23,8 +23,8 @@ import java.security.Security;
 @EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
 public abstract class BaseWebSecurityConfiguration {
 
-    private final BaseGoofyAuthFilter baseGoofyAuthFilter;
-    private final Environment env;
+    protected final BaseGoofyAuthFilter baseGoofyAuthFilter;
+    protected final Environment env;
 
     public BaseWebSecurityConfiguration(BaseGoofyAuthFilter baseGoofyAuthFilter, Environment env) {
         this.baseGoofyAuthFilter = baseGoofyAuthFilter;

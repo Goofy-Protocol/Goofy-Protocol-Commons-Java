@@ -27,11 +27,11 @@ import java.util.stream.Collectors;
 
 // TODO: Make a derived class & give it the @Component
 public abstract class BaseGoofyAuthFilter extends OncePerRequestFilter {
-    private final SignedRequestValidator validator = new BasicRequestValidator();
-    private final HandleCrypto handleCrypto;
-    private final int maxRequestSizeBytes;
-    private final boolean disableUniqueIdCheck;
-    private final HandlerExceptionResolver resolver;
+    protected final SignedRequestValidator validator = new BasicRequestValidator();
+    protected final HandleCrypto handleCrypto;
+    protected final int maxRequestSizeBytes;
+    protected final boolean disableUniqueIdCheck;
+    protected final HandlerExceptionResolver resolver;
 
     public BaseGoofyAuthFilter(HandleCrypto handleCrypto, Environment env,
             /*@Value("${goofy.auth.max-request-bytes}")*/ int maxRequestBytes,
@@ -139,7 +139,7 @@ public abstract class BaseGoofyAuthFilter extends OncePerRequestFilter {
         SecurityContextHolder.clearContext();
     }
 
-    private byte @NonNull [] getBody(ContentCachingRequestWrapper _wrapped) throws IOException, ContentTooLarge {
+    protected byte @NonNull [] getBody(ContentCachingRequestWrapper _wrapped) throws IOException, ContentTooLarge {
         byte[] body;
         try (var in = _wrapped.getInputStream()) {
             body = in.readNBytes(maxRequestSizeBytes + 1);

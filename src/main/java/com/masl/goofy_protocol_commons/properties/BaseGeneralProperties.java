@@ -7,12 +7,12 @@ import java.net.URI;
 // TODO: Make a derived class & give it the @ConfigurationProperties(prefix = "goofy.general")
 @Data
 public abstract class BaseGeneralProperties {
-    private String frontendUrl;
-    private String url;
-    private String name;
-    private String description;
-    private String contact;
-    public final static String version = "0.7.1";
+    protected String frontendUrl;
+    protected String url;
+    protected String name;
+    protected String description;
+    protected String contact;
+    // public final static String version = "0.7.1";
 
     public String getDomain() {
         URI uri = URI.create(url);
