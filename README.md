@@ -2,21 +2,8 @@
 Common Tools and Classes for the Goofy Protocol, designed for Spring Backends.
 
 ## Add as dependency
-To add the core lib as a dependency, you need to firstly add the Github Repository to your pom.xml:
-```xml
-<repositories>
-    <repository>
-        <id>github</id>
-        <name>goofy-protocol</name>
-        <url>https://maven.pkg.github.com/goofy-protocol</url>
-    </repository>
-</repositories>
-```
-Then you can add the dependency:
-```xml
-<dependency>
-    <groupId>com.masl</groupId>
-    <artifactId>goofy-protocol-commons</artifactId>
-    <version>[0.1.7,)</version>
-</dependency>
-```
+You can copy the maven dependency [here](https://central.sonatype.com/artifact/systems.rocc.goofy-protocol/goofy-protocol-commons).
+
+
+## Publish
+I publish using `mvn -Pdeployment clean deploy`
