@@ -1,9 +1,11 @@
 package com.masl.goofy_protocol_commons.dto.fids_query.request;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@Builder
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

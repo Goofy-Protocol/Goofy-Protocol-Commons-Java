@@ -43,7 +43,7 @@ public abstract class BaseGoofyAuthFilter extends OncePerRequestFilter {
     }
 
     // Relevant for Services
-    public abstract void updateDomainOfCachedKeyEntry(String strippedHandle, String handleWithDomain);
+    public abstract void updateDomainOfCachedKeyEntry(String strippedHandle, String handleWithDomain) throws PublicKeyLookupFailed;
     /*
         CachedKeyHandleEntry entry = cachedKeyHandleRepository.findByHandle(tempHandle);
         if (entry == null) // Should always have the entry
@@ -79,6 +79,48 @@ public abstract class BaseGoofyAuthFilter extends OncePerRequestFilter {
         SecurityContextHolder.getContext().setAuthentication(new BaseGoofyAuth(req, isIdentity, isUser, isAdmin, isRestricted));
     */
 
+    public BaseGoofyAuth getGoofyAuthFromSignedRequest(Map<String, String> _headers, String method, String path, byte[] body, boolean allowGuests) throws PublicKeyLookupFailed, InvalidSignature {
+        var headers = SignedRequest.fixHeaderCasing(_headers);
+
+        // Check Headers
+        if (!SignedRequest.hasAllRequestHeaders(headers)) {
+            if (allowGuests)
+                return createGuestAuth();
+            else
+                throw new InvalidSignature(SignedRequest.SignedRequestValidity.MISSING_PARTS);
+        }
+
+        // Parse Request
+        SignedRequest req;
+        try {
+            req = SignedRequest.fromRequestHeaders(headers, method, path, body, handleCrypto);
+        } catch (PubSplitKeyNotFound e) {
+            throw new PublicKeyLookupFailed(e.handle);
+        }
+
+        // Extract Potential Domain
+        String tempBigHandle = headers.get("X-Goofy-Handle");
+        if (tempBigHandle != null) {
+            String tempHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(tempBigHandle);
+            String tempDomain = GenericHandleCrypto.getPotentialDomainFromHandle(tempBigHandle);
+            if (tempDomain != null) {
+                updateDomainOfCachedKeyEntry(tempHandle, tempBigHandle);
+            }
+        }
+
+        // Check Validity
+        SignedRequest.SignedRequestValidity valid = req.isValid(handleCrypto, validator);
+        if (!valid.equals(SignedRequest.SignedRequestValidity.VALID))
+            throw new InvalidSignature(valid);
+
+        // Invalidate ID
+        if (!disableUniqueIdCheck)
+            validator.invalidateUniqueId(req.uniqueId());
+
+        // Get User Data and Create Authentication
+        return createAuthFromRequest(req, req.handle());
+    }
+
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain)  {
         try {
@@ -96,35 +138,8 @@ public abstract class BaseGoofyAuthFilter extends OncePerRequestFilter {
             ContentCachingRequestWrapper _wrapped = new ContentCachingRequestWrapper(request, maxRequestSizeBytes);
             byte[] body = getBody(_wrapped);
 
-            // Parse Request
-            SignedRequest req;
-            try {
-                req = SignedRequest.fromRequestHeaders(headers, request.getMethod(), request.getRequestURI(), body, handleCrypto);
-            } catch (PubSplitKeyNotFound e) {
-                throw new PublicKeyLookupFailed(e.handle);
-            }
-
-            // Extract Potential Domain
-            String tempBigHandle = headers.get("X-Goofy-Handle");
-            if (tempBigHandle != null) {
-                String tempHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(tempBigHandle);
-                String tempDomain = GenericHandleCrypto.getPotentialDomainFromHandle(tempBigHandle);
-                if (tempDomain != null) {
-                    updateDomainOfCachedKeyEntry(tempHandle, tempBigHandle);
-                }
-            }
-
-            // Check Validity
-            SignedRequest.SignedRequestValidity valid = req.isValid(handleCrypto, validator);
-            if (!valid.equals(SignedRequest.SignedRequestValidity.VALID))
-                throw new InvalidSignature(valid);
-
-            // Invalidate ID
-            if (!disableUniqueIdCheck)
-                validator.invalidateUniqueId(req.uniqueId());
-
-            // Get User Data and Create Authentication
-            SecurityContextHolder.getContext().setAuthentication(createAuthFromRequest(req, req.handle()));
+            // Set Auth
+            SecurityContextHolder.getContext().setAuthentication(getGoofyAuthFromSignedRequest(headers, request.getMethod(), request.getRequestURI(), body, false));
 
             // Fix Body for Filter
             RequestBodyContentWrapper wrapped = new RequestBodyContentWrapper(_wrapped, maxRequestSizeBytes);

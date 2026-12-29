@@ -119,7 +119,7 @@ public abstract class SimpleBaseHandleHelper implements HandleCryptoHelper {
             return null;
 
         // Avoid potential loop
-        if (generalProperties.getDomain().contains(optDomain) || generalProperties.getUrl().contains(optDomain)) {
+        if (generalProperties.getDomain().equals(optDomain) || generalProperties.getDomainHost().equals(optDomain)) {
             log.debug("Skipping external lookup for handle {} at domain {} because it is our own domain", strippedHandle, optDomain);
             return null;
         }
